@@ -25,6 +25,7 @@ const groups = [
     title: "Resources",
     links: [
       ["Agent API", "/agents"],
+      ["Browser extension", "/extension"],
       ["Markets", "/markets"],
       ["OpenStock", SITE_CONFIG.openStockUrl],
     ],

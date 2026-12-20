@@ -18,6 +18,12 @@ const copy = (from, to) => cpSync(from, to, {
   recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE,
 });
 try {
+  if (existsSync(join(root, "scripts", "package-extension.mjs"))) {
+    execFileSync(process.execPath, [join(root, "scripts", "package-extension.mjs")], {
+      cwd: root,
+      stdio: "inherit",
+    });
+  }
   copy(join(root, config), join(stage, "wrangler.json"));
   for (const name of [
     "package.json", "package-lock.json", "next.config.mjs", "open-next.config.ts",

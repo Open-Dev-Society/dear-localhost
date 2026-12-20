@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "extension:zip": "node scripts/package-extension.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

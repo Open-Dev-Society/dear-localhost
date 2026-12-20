@@ -36,6 +36,7 @@ import { MarketPulse } from "@/components/markets/MarketPulse";
 import { RadarModal } from "@/components/feed/RadarModal";
 import { QuickReadModal } from "@/components/stories/QuickReadModal";
 import { PollCard } from "@/components/polls/PollCard";
+import { ExtensionModal } from "@/components/extension/ExtensionSetupCard";
 import {
   ArrowBigUp,
   ArrowUpRight,
@@ -45,6 +46,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock3,
+  Download,
   ExternalLink,
   Flame,
   GitBranch,
@@ -53,6 +55,7 @@ import {
   MessagesSquare,
   PanelsTopLeft,
   Plus,
+  Puzzle,
   Radio,
   RefreshCw,
   SlidersHorizontal,
@@ -162,6 +165,7 @@ export function DiscoverClient({
   const [busy, setBusy] = useState(false);
   const [activeStory, setActiveStory] = useState<StoryRecord | null>(null);
   const [radarOpen, setRadarOpen] = useState(false);
+  const [extensionOpen, setExtensionOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const toggleBrief = (storyId: number) => {
@@ -943,10 +947,20 @@ export function DiscoverClient({
               {stories.length} stories{totalReplies > 0 ? ` · ${totalReplies} replies` : ""}
             </span>
           </div>
-          <Link href="/forum" className="archive-link shrink-0 whitespace-nowrap">
-            <span className="sm:hidden">Forum</span>
-            <span className="hidden sm:inline">Visit forum</span>
-          </Link>
+          <div className="flex items-center gap-3 shrink-0">
+            <Link href="/forum" className="archive-link whitespace-nowrap">
+              <span className="sm:hidden">Forum</span>
+              <span className="hidden sm:inline">Visit forum</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setExtensionOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-flame/30 bg-flame-soft px-2.5 py-1 text-xs font-semibold text-flame hover:border-flame/60 transition-colors"
+            >
+              <Puzzle size={13} aria-hidden="true" />
+              <span>Extension</span>
+            </button>
+          </div>
         </div>
         {categoryBreakdown.length > 0 && (
           <div className="w-full pt-1.5 space-y-1.5">
@@ -1681,6 +1695,38 @@ export function DiscoverClient({
                   </Link>
                 </div>
               </section>
+
+              <section className="panel p-5 space-y-3 xl:px-6">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="section-title">
+                    <Puzzle size={17} className="text-flame" />
+                    Browser extension
+                  </h2>
+                  <Link href="/extension" className="section-link">
+                    Easy setup
+                  </Link>
+                </div>
+                <p className="text-[13px] leading-relaxed text-muted">
+                  Watch the wire in Chrome or Edge’s Side Panel and check debates on any tab.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <a
+                    href="/dear-localhost-extension.zip"
+                    download="dear-localhost-extension.zip"
+                    className="primary-button flex-1 justify-center"
+                  >
+                    <Download size={14} aria-hidden="true" />
+                    <span>Download (.zip)</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setExtensionOpen(true)}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-line bg-canvas px-3 text-[13px] font-medium text-ink hover:border-line-strong"
+                  >
+                    3-step guide
+                  </button>
+                </div>
+              </section>
             </div>
           </aside>
         </div>
@@ -1704,6 +1750,7 @@ export function DiscoverClient({
         watchlist={watchlist}
         onSave={setWatchlist}
       />
+      <ExtensionModal isOpen={extensionOpen} onClose={() => setExtensionOpen(false)} />
     </>
   );
 }
