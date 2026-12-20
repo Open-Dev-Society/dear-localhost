@@ -1,4 +1,4 @@
-import { Globe2, Rocket } from "lucide-react";
+import { Atom, BookOpenCheck, FlaskConical, Globe2, Leaf, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Mark({ name, className }: { name: string; className?: string }) {
@@ -37,6 +37,32 @@ export function SourceMark({ source }: { source: string }) {
           L
         </span>
       );
+    case "Quanta Magazine":
+      return (
+        <span
+          aria-hidden
+          className="grid size-4 place-items-center rounded-[4px] bg-[#EA580C] text-[10px] font-bold text-white"
+        >
+          Q
+        </span>
+      );
+    case "Phys.org":
+      return <Atom size={15} className="text-[#0284C7]" />;
+    case "arXiv":
+      return (
+        <span
+          aria-hidden
+          className="grid size-4 place-items-center rounded-[4px] bg-[#B91C1C] text-[10px] font-bold text-white"
+        >
+          X
+        </span>
+      );
+    case "OpenAlex":
+      return <BookOpenCheck size={15} className="text-[#0D9488]" />;
+    case "Nature":
+      return <Leaf size={15} className="text-[#16A34A]" />;
+    case "Editorial":
+      return <FlaskConical size={15} className="text-[#8B5CF6]" />;
     default:
       return <Globe2 size={15} className="text-subtle" />;
   }

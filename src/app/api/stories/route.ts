@@ -4,16 +4,23 @@ import { community } from "@/db/community";
 import { getStories } from "@/db/queries";
 import { internalError, readJsonBody } from "@/lib/api-utils";
 import { getReaderIdFromCookies } from "@/lib/reader";
-import { CATEGORIES, CATEGORY_STYLE, SITE_CONFIG } from "@/lib/constants";
+import { CATEGORIES, CATEGORY_STYLE, SCIENCE_DISCIPLINES, SITE_CONFIG } from "@/lib/constants";
 import { extractDomain, isSafeHttpUrl, slugify } from "@/lib/utils";
-import type { StoryCategory } from "@/types";
+import type { ScienceDiscipline, StoryCategory } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+const VALID_DISCIPLINE_SET = new Set<string>(SCIENCE_DISCIPLINES.map((d) => d.key));
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category") ?? undefined;
+    const rawDiscipline = searchParams.get("discipline")?.toLowerCase();
+    const discipline =
+      rawDiscipline && VALID_DISCIPLINE_SET.has(rawDiscipline)
+        ? (rawDiscipline as ScienceDiscipline)
+        : undefined;
     const source = searchParams.get("source") ?? undefined;
     const sortParam = searchParams.get("sort");
     const sort =
@@ -22,10 +29,10 @@ export async function GET(request: Request) {
         : "trending";
     const query = searchParams.get("q") ?? undefined;
     const rawLimit = Number(searchParams.get("limit"));
-    const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 120) : 80;
+    const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 400) : 350;
     const readerId = await getReaderIdFromCookies();
 
-    const items = await getStories({ category, source, sort, query, limit, readerId });
+    const items = await getStories({ category, discipline, source, sort, query, limit, readerId });
     return NextResponse.json({ items, stories: items });
   } catch (err: unknown) {
     return internalError("GET /api/stories", err, "Failed to load threads.");

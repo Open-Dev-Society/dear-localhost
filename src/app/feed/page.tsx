@@ -22,7 +22,7 @@ export default async function FeedPage() {
   const readerId = await getReaderIdFromCookies();
   const [stories, markets, polls, watchlist, highlights, commentPreviews, syncInfo] =
     await Promise.all([
-      getStories({ sort: "trending", limit: 80, readerId }),
+      getStories({ sort: "trending", limit: 350, readerId }),
       getMarketSnapshots(),
       getPolls(readerId),
       getWatchlist(readerId),

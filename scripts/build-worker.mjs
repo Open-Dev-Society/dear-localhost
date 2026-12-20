@@ -1,8 +1,8 @@
 import { constants, cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const config = existsSync(join(root, "wrangler.json")) ? "wrangler.json" : "wrangler.example.json";
@@ -22,15 +22,31 @@ try {
   for (const name of [
     "package.json", "package-lock.json", "next.config.mjs", "open-next.config.ts",
     "postcss.config.js", "tailwind.config.ts", "tsconfig.json",
-    "public", "src", "node_modules",
+    "public", "src",
   ]) copy(join(root, name), join(stage, name));
-  execFileSync(join(stage, "node_modules/.bin/opennextjs-cloudflare"), ["build"], {
+
+  const stagedNodeModules = join(stage, "node_modules");
+  if (process.platform === "win32") {
+    const res = spawnSync(
+      "robocopy",
+      [join(root, "node_modules"), stagedNodeModules, "/E", "/MT:16", "/NFL", "/NDL", "/NJH", "/NJS", "/NP", "/NC", "/NS"],
+      { stdio: "inherit" },
+    );
+    if (res.error || (res.status ?? 8) >= 8) {
+      throw new Error(`robocopy failed with status ${res.status}`);
+    }
+  } else {
+    copy(join(root, "node_modules"), stagedNodeModules);
+  }
+
+  const openNextCli = join(stagedNodeModules, "@opennextjs", "cloudflare", "dist", "cli", "index.js");
+  execFileSync(process.execPath, [openNextCli, "build"], {
     cwd: stage,
     env: {
       ...process.env,
       WORKERS_BUILD: "1",
       NEXT_PUBLIC_SITE_URL: site.origin,
-      PATH: join(stage, "node_modules/.bin") + ":" + process.env.PATH,
+      PATH: join(stagedNodeModules, ".bin") + delimiter + process.env.PATH,
     },
     stdio: "inherit",
   });

@@ -6,10 +6,11 @@ import { SITE_CONFIG } from "@/lib/constants";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { Mark } from "../feed/Marks";
 import { Brand } from "./Brand";
+import { ThemeToggle } from "./ThemeToggle";
 import { CommandPalette } from "./CommandPalette";
 import { PostModal } from "./PostModal";
 import { Dialog } from "./Dialog";
@@ -56,6 +57,7 @@ export function Navbar() {
 
   const [storySection, setStorySection] = useState<string>();
   const [dialog, setDialog] = useState<"search" | "post" | "subscribe" | "profile" | null>(null);
+  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
   const { username: user, requireLogin } = useMember();
 
   useEffect(() => {
@@ -79,6 +81,7 @@ export function Navbar() {
 
   useEffect(() => {
     setDialog(null);
+    setNavigatingTo(null);
     // News and community threads share a URL pattern. Use the reader's back destination.
     setStorySection(
       pathname.startsWith("/story/")
@@ -108,22 +111,35 @@ export function Navbar() {
     if (!user && dialog === "profile") setDialog(null);
   }, [user, dialog]);
 
+  useEffect(() => {
+    if (!navigatingTo) return;
+    const timer = setTimeout(() => setNavigatingTo(null), 8000);
+    return () => clearTimeout(timer);
+  }, [navigatingTo]);
+
   function navigation() {
     return sections.map(([href, label]) => {
       const current =
         pathname === href ||
         (href !== "/" && pathname.startsWith(href + "/")) ||
         (pathname.startsWith("/story/") && href === storySection);
+      const loading = navigatingTo === href && pathname !== href;
       return (
         <Link
           href={href}
           key={href}
           aria-current={current ? "page" : undefined}
+          className={loading ? "inline-flex items-center gap-1.5 text-flame" : undefined}
           onClick={() => {
-            if (href === "/" && pathname === "/") window.scrollTo({ top: 0 });
+            if (href === "/" && pathname === "/") {
+              window.scrollTo({ top: 0 });
+            } else if (href !== pathname) {
+              setNavigatingTo(href);
+            }
           }}
         >
-          {label}
+          <span>{label}</span>
+          {loading && <Loader2 size={12} className="animate-spin shrink-0" aria-hidden="true" />}
         </Link>
       );
     });
@@ -133,6 +149,11 @@ export function Navbar() {
     <>
       {!["/agents", "/login", "/unsubscribe"].includes(pathname) && <AgentStrip />}
       <header className="masthead">
+        {navigatingTo && (
+          <div className="nav-progress-track" aria-hidden="true">
+            <div className="nav-progress-bar" />
+          </div>
+        )}
         <div className="shell topbar">
           <Brand />
           <nav aria-label="Primary" className="primary-nav">
@@ -146,6 +167,7 @@ export function Navbar() {
             >
               <Search size={19} />
             </button>
+            <ThemeToggle compact />
             <button className="nav-subscribe" onClick={() => setDialog("subscribe")}>
               Subscribe
             </button>

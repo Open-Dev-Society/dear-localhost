@@ -28,6 +28,9 @@ export default async function LoginPage({ searchParams }: Props) {
     features = authFeatures();
   const configured = better ? features.available : local || isSupabaseConfigured();
   if (configured && (await currentMember())) redirect(nextPath);
+  const localHost = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(
+    process.env.NEXT_PUBLIC_SITE_URL || "",
+  );
   return (
     <div className="auth-shell">
       <div className="auth-panel">
@@ -44,6 +47,7 @@ export default async function LoginPage({ searchParams }: Props) {
                 }
           }
           local={local}
+          showProviderSetup={process.env.NODE_ENV === "development" || localHost}
           configured={configured}
           signup={query.mode === "signup"}
           nextPath={nextPath}

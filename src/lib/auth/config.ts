@@ -14,8 +14,8 @@ export function authFeatures() {
   );
   return {
     available,
-    google: available && Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
-    github: available && Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
-    magic: available && Boolean(env.NEWSLETTER_SMTP_URL && env.NEWSLETTER_FROM),
+    google: available && Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim()),
+    github: available && Boolean(env.GITHUB_CLIENT_ID?.trim() && env.GITHUB_CLIENT_SECRET?.trim()),
+    magic: available && Boolean(env.NEWSLETTER_SMTP_URL?.trim() && env.NEWSLETTER_FROM?.trim()),
   };
 }

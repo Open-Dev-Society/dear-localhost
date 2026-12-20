@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     const readerId = await getReaderIdFromCookies();
     const stories =
       staleRes.triggered || includeFeed
-        ? await getStories({ sort: "trending", limit: 80, readerId })
+        ? await getStories({ sort: "trending", limit: 350, readerId })
         : undefined;
 
     return NextResponse.json({
@@ -53,7 +53,7 @@ export async function POST() {
   try {
     const result = await syncLiveEverything();
     const readerId = await getReaderIdFromCookies();
-    const stories = await getStories({ sort: "trending", limit: 80, readerId });
+    const stories = await getStories({ sort: "trending", limit: 350, readerId });
     const markets = await getMarketSnapshots();
 
     return NextResponse.json({

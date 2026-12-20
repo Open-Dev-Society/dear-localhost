@@ -5,7 +5,7 @@
 .section-masthead h1 {
   font-size: clamp(50px, 4.8vw, 64px);
 }
-.section-masthead img {
+.section-masthead .shell > img {
   width: min(45%, 488px);
 }
 .desk-description {
@@ -36,6 +36,9 @@
 .topic-rail {
   @apply flex gap-2 overflow-x-auto border-b border-line py-4;
 }
+.panel .topic-rail {
+  border-bottom: 0;
+}
 .topic-rail button {
   @apply inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[13px] font-medium text-muted;
 }
@@ -48,9 +51,24 @@
 .feed-filters {
   @apply space-y-3 border-b border-line py-4;
 }
+.story-stream {
+  @apply space-y-3 pt-1;
+}
 .feed-item {
-  @apply grid items-center gap-x-6 border-b border-line;
+  @apply grid items-center gap-x-5 rounded-2xl border border-line bg-surface px-4 py-4 shadow-wire transition-[border-color,box-shadow,transform] hover:border-line-strong sm:px-6 sm:py-5;
   grid-template-columns: minmax(0, 1fr) auto;
+}
+@media (hover: hover) {
+  .feed-item:hover {
+    transform: translateY(-1px);
+  }
+}
+.feed-brief {
+  grid-column: 1 / -1;
+}
+.feed-item.editorial-item:first-child {
+  @apply py-6;
+  background: linear-gradient(135deg, rgb(var(--rgb-surface)) 65%, var(--accent-soft) 100%);
 }
 .feed-item .row-actions {
   @apply col-start-1 mt-3 gap-x-5;
@@ -62,7 +80,7 @@
   @apply gap-1.5;
 }
 .feed-item.compact-item {
-  @apply gap-0 py-4;
+  @apply gap-0 rounded-xl px-4 py-3.5;
   grid-template-columns: minmax(0, 1fr);
 }
 .feed-item.compact-item .row-actions {
@@ -105,6 +123,29 @@
 .mobile-letter {
   display: none;
 }
+.feed-bottom-letter {
+  @apply pt-7;
+}
+@media (min-width: 768px) {
+  .feed-bottom-letter .weekly-signup {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+    padding: 26px 30px;
+  }
+  .feed-bottom-letter .weekly-signup > div {
+    grid-row: span 2;
+  }
+  .feed-bottom-letter .weekly-signup form,
+  .feed-bottom-letter .weekly-signup .signup-success {
+    margin-top: 0;
+  }
+  .feed-bottom-letter .weekly-signup > a {
+    margin-top: 10px;
+  }
+}
+
 .forum-thread {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -226,21 +267,22 @@
 }
 @media (max-width: 660px) {
   .section-masthead .shell {
-    padding-block: 25px 15px;
+    padding-block: 18px 14px;
   }
   .section-masthead h1 {
-    font-size: clamp(37px, 10vw, 46px);
+    font-size: clamp(34px, 9.5vw, 44px);
   }
-  .section-masthead img {
+  .section-masthead .shell > img {
     top: 18px;
     width: min(50%, 208px);
   }
   .desk-description {
-    display: none;
+    font-size: 13.5px;
+    line-height: 1.45;
   }
   .section-masthead .community-controls {
-    gap: 16px;
-    margin-top: 19px;
+    gap: 12px;
+    margin-top: 12px;
   }
   .section-masthead .archive-link {
     font-size: 13px;
@@ -250,30 +292,35 @@
   }
   .feed-layout,
   .forum-layout {
-    padding-top: 3px;
+    padding-top: 8px;
   }
   .desk-toolbar .feed-tab {
     gap: 5px;
   }
   .topic-rail {
-    padding-block: 12px;
+    padding-block: 11px;
   }
   .topic-rail button {
     font-size: 12px;
     min-height: 31px;
   }
   .feed-item {
-    column-gap: 14px;
+    column-gap: 12px;
+    padding: 14px 15px;
+    border-radius: 14px;
   }
   .feed-item .row-actions {
     grid-column: 1 / -1;
-    margin-top: 10px;
-    column-gap: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    column-gap: 14px;
+    row-gap: 4px;
     font-size: 12px;
   }
   .feed-item .feed-cover,
   .feed-item:first-child .feed-cover {
-    width: min(25vw, 118px);
+    width: 82px;
     grid-area: 1 / 2;
   }
   .feed-item .feed-image,
@@ -324,7 +371,7 @@
   }
 }
 @media (max-width: 374px) {
-  .section-masthead img {
+  .section-masthead .shell > img {
     width: 44%;
   }
   .section-masthead .community-controls {
@@ -632,14 +679,21 @@
 }
 @media (max-width: 660px) {
   .topic-rail {
-    mask-image: linear-gradient(to left, transparent, black 14px);
-    padding-right: 14px;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    mask-image: none;
+    padding-right: 0;
+    gap: 6px;
   }
   .topic-rail button {
-    scroll-margin-right: 16px;
+    min-height: 30px;
+    padding-inline: 10px;
+    font-size: 12px;
   }
   .section-masthead .community-controls {
-    column-gap: 14px;
+    column-gap: 10px;
+    row-gap: 8px;
+    font-size: 12px;
   }
 }
 @media (max-width: 374px) {

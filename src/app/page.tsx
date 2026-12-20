@@ -1,8 +1,9 @@
 import { ArrowRight } from "lucide-react";
-import { getFeedHeadlines, getStories } from "@/db/queries";
+import { getFeedHeadlines, getLastSyncInfo, getStories } from "@/db/queries";
 import { Letterhead, RecentArticles } from "@/components/publication/Publication";
 import { IssuePreview } from "@/components/publication/IssuePreview";
 import { BetweenIssues } from "@/components/publication/BetweenIssues";
+import { LiveFeedPrompt } from "@/components/publication/LiveFeedPrompt";
 import Image from "next/image";
 import Link from "next/link";
 import { SignupForm } from "@/components/publication/Newsletter";
@@ -13,10 +14,11 @@ export const dynamic = "force-dynamic";
 
 import { published } from "@/lib/press/editorial";
 export default async function HomePage() {
-  const [{ editions, posts }, [thread], headlines] = await Promise.all([
+  const [{ editions, posts }, [thread], headlines, syncInfo] = await Promise.all([
     published(),
     getStories({ sort: "discussed", limit: 1 }),
     getFeedHeadlines(),
+    getLastSyncInfo(),
   ]);
 
   return (
@@ -64,6 +66,10 @@ export default async function HomePage() {
           <Image src="/dispatch/airmail.svg" width={530} height={336} alt="" />
         </div>
       </section>
+      <LiveFeedPrompt
+        storyCount={syncInfo.totalStories}
+        topHeadline={headlines[0] ?? null}
+      />
     </>
   );
 }

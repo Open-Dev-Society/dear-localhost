@@ -6,9 +6,17 @@ const nextConfig = {
   serverExternalPackages: ["better-sqlite3"],
   ...(process.env.WORKERS_BUILD === "1" ? {
     images: { unoptimized: true },
+    outputFileTracingExcludes: {
+      "*": [
+        "node_modules/sharp/**",
+        "node_modules/@img/**",
+        "node_modules/better-sqlite3/**",
+      ],
+    },
     webpack(config) {
       // Workers always use Neon. The development SQLite addon requires native Node.
       config.resolve.alias["better-sqlite3$"] = false;
+      config.resolve.alias["sharp$"] = false;
       return config;
     },
   } : {}),

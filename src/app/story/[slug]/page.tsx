@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getStories, getStoryBySlug, getStoryComments } from "@/db/queries";
+import { getStories, getStoryComments } from "@/db/queries";
+import { resolveOrSyncStoryBySlug } from "@/lib/live-sync";
 import { enrichStoryForReader } from "@/lib/article-reader";
 import { SITE_CONFIG } from "@/lib/constants";
 import { getReaderIdFromCookies } from "@/lib/reader";
@@ -20,7 +21,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const story = await getStoryBySlug((await params).slug);
+  const story = await resolveOrSyncStoryBySlug((await params).slug);
   if (!story) return { title: "Thread Not Found" };
   return { title: story.title, description: story.summary };
 }
@@ -37,7 +38,7 @@ function formatPublishedDate(iso: string): string {
 
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const readerId = await getReaderIdFromCookies();
-  const story = await getStoryBySlug((await params).slug, readerId);
+  const story = await resolveOrSyncStoryBySlug((await params).slug, readerId);
   if (!story) notFound();
 
   const related = (await getStories({ category: story.category, limit: 6, readerId })).filter(

@@ -24,6 +24,7 @@ export function LoginClient({
   providers,
   configured,
   local,
+  showProviderSetup = false,
   signup,
   nextPath,
   initialError,
@@ -32,6 +33,7 @@ export function LoginClient({
   providers: { google: boolean; github: boolean; magic: boolean };
   configured: boolean;
   local: boolean;
+  showProviderSetup?: boolean;
   signup: boolean;
   nextPath: string;
   initialError?: string;
@@ -250,12 +252,12 @@ export function LoginClient({
           (providers.google ||
             providers.github ||
             local ||
-            process.env.NODE_ENV === "development") && (
+            showProviderSetup) && (
             <>
               <div className="auth-social">
                 {(["google", "github"] as const).map((provider) => {
                   const name = provider === "google" ? "Google" : "GitHub";
-                  if (!providers[provider] && process.env.NODE_ENV !== "development") return null;
+                  if (!providers[provider] && !showProviderSetup) return null;
                   return (
                     <button
                       key={provider}
@@ -292,10 +294,11 @@ export function LoginClient({
                   );
                 })}
               </div>
-              {process.env.NODE_ENV === "development" &&
+              {showProviderSetup &&
                 (!providers.google || !providers.github) && (
                   <p className="auth-provider-note">
-                    Add provider credentials to enable social sign-in.
+                    Add GOOGLE_CLIENT_ID / GITHUB_CLIENT_ID credentials in environment settings to
+                    enable OAuth sign-in.
                   </p>
                 )}
               <div className="auth-or">or use email</div>

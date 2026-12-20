@@ -154,7 +154,7 @@ export async function getStories(options?: {
     query
       .orderBy(order, "desc")
       .$if(order !== "publishedAt", (q) => q.orderBy("publishedAt", "desc"))
-      .limit(trending ? Math.max(250, limit) : limit)
+      .limit(trending ? Math.max(350, limit) : limit)
       .execute(),
     loadReaderState(options?.readerId),
   ]);

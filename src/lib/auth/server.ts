@@ -24,10 +24,15 @@ export function authOptions() {
   )
     throw new Error("Use HTTPS for hosted authentication.");
   const database = onNeon() ? neonPool() : getDb().sqlite;
+  const trustedOrigins =
+    origin.hostname === "localhost" || origin.hostname === "127.0.0.1"
+      ? ["http://localhost:3000", "http://127.0.0.1:3000"]
+      : [origin.origin];
   return {
     database,
     secret: BETTER_AUTH_SECRET!,
     baseURL: origin.origin,
+    trustedOrigins,
     advanced: { disableOriginCheck: false, disableCSRFCheck: false },
     appName: "Dear Localhost",
     user: { modelName: "dl_user" },
@@ -37,10 +42,20 @@ export function authOptions() {
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     socialProviders: {
       ...(flags.google
-        ? { google: { clientId: GOOGLE_CLIENT_ID!, clientSecret: GOOGLE_CLIENT_SECRET! } }
+        ? {
+            google: {
+              clientId: GOOGLE_CLIENT_ID!.trim(),
+              clientSecret: GOOGLE_CLIENT_SECRET!.trim(),
+            },
+          }
         : {}),
       ...(flags.github
-        ? { github: { clientId: GITHUB_CLIENT_ID!, clientSecret: GITHUB_CLIENT_SECRET! } }
+        ? {
+            github: {
+              clientId: GITHUB_CLIENT_ID!.trim(),
+              clientSecret: GITHUB_CLIENT_SECRET!.trim(),
+            },
+          }
         : {}),
     },
     plugins: flags.magic

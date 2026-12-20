@@ -1,4 +1,4 @@
-import { listMarketSnapshots } from "@/db/repositories/markets";
+import { getMarketSnapshots } from "@/db/queries";
 import type {
   MarketAssetItem,
   MarketChartRange,
@@ -441,7 +441,7 @@ export async function fetchExpandedMarkets(forceRefresh = false): Promise<{
   const [cryptos, equities, dbSnapshots] = await Promise.all([
     fetchCryptoMarketsUniverse(),
     fetchEquityUniverse(),
-    listMarketSnapshots(),
+    getMarketSnapshots(),
   ]);
 
   const fallbackCryptos: MarketAssetItem[] = dbSnapshots

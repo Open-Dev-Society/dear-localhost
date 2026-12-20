@@ -36,7 +36,18 @@ export async function currentMember(): Promise<Member | null> {
     const session = await getAuth().api.getSession({ headers: (await headers()) });
     if (!session) return null;
     const { id, name } = session.user;
-    return { id, username: /^[a-zA-Z0-9_-]{2,40}$/.test(name) ? name : "reader_" + id.slice(0, 8) };
+    const rawName = typeof name === "string" ? name.trim() : "";
+    const normalized = rawName
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 40);
+    const username = /^[a-zA-Z0-9_-]{2,40}$/.test(rawName)
+      ? rawName
+      : normalized.length >= 2
+        ? normalized
+        : "reader_" + id.slice(0, 8);
+    return { id, username };
   }
   const user = await getAuthenticatedUser();
   if (!user) return null;
