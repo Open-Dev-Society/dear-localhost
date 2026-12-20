@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Dear Localhost — The Tech Wire",
+  "short_name": "Dear Localhost",
+  "version": "1.0.0",
+  "description": "Watch the Dear Localhost live tech, AI, open-source, and science wire in Chrome's Side Panel & Popup.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Dear Localhost — The Tech Wire",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "alarms",
+    "storage",
+    "activeTab",
+    "sidePanel",
+    "contextMenus",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://dearlocalhost.opendevsociety.org/*",
+    "http://localhost:3000/*"
+  ]
+}
