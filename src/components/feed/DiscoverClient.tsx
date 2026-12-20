@@ -999,7 +999,12 @@ export function DiscoverClient({
       <div className="shell community-layout feed-layout">
         <div id="wire" className="community-main">
           <section aria-label="Live news feed" className="space-y-4">
-            <div className="panel px-4 sm:px-5">
+            <div className="panel relative overflow-hidden px-4 sm:px-5">
+              {syncing && (
+                <div className="nav-progress-track" aria-hidden="true">
+                  <div className="nav-progress-bar" />
+                </div>
+              )}
               <div className="desk-toolbar">
                 <div
                   role="group"

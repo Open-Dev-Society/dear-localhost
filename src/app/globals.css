@@ -302,20 +302,44 @@ html:has(dialog[open]) {
 .nav-progress-track {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 2.5px;
+  height: 3px;
   overflow: hidden;
   pointer-events: none;
   z-index: 50;
+  background: rgb(var(--rgb-accent) / 0.12);
 }
 .nav-progress-bar {
-  width: 45%;
+  width: 42%;
   height: 100%;
+  border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--accent), #ff9867);
-  animation: nav-progress-slide 0.9s ease-in-out infinite;
+  box-shadow: 0 0 8px rgb(var(--rgb-accent) / 0.45);
+  animation: nav-progress-slide 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 @keyframes nav-progress-slide {
   0% { transform: translateX(-110%); }
   100% { transform: translateX(260%); }
+}
+.wire-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--rgb-surface-2));
+}
+.wire-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--rgb-surface) / 0.65) 50%,
+    transparent 100%
+  );
+  animation: wire-shimmer-sweep 1.35s ease-in-out infinite;
+}
+@keyframes wire-shimmer-sweep {
+  100% { transform: translateX(100%); }
 }
 .topbar,
 .nav-actions,

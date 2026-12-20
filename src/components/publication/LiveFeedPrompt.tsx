@@ -1,10 +1,39 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Radio, X } from "lucide-react";
+import Link, { useLinkStatus } from "next/link";
+import { ArrowRight, Loader2, Radio, X } from "lucide-react";
 
 const DISMISS_KEY = "dl:dismiss-feed-prompt";
+
+function FeedButtonInner({ compact = false }: { compact?: boolean }) {
+  const { pending } = useLinkStatus();
+  if (compact) {
+    return pending ? (
+      <>
+        <Loader2 size={13} className="animate-spin shrink-0" aria-hidden="true" />
+        <span>Loading</span>
+      </>
+    ) : (
+      <>
+        <span>Live feed</span>
+        <ArrowRight size={13} aria-hidden="true" />
+      </>
+    );
+  }
+  return pending ? (
+    <>
+      <Loader2 size={15} className="animate-spin shrink-0" aria-hidden="true" />
+      <span>Opening live wire…</span>
+    </>
+  ) : (
+    <>
+      <Radio size={15} aria-hidden="true" />
+      <span>Go to Live feed</span>
+      <ArrowRight size={15} aria-hidden="true" />
+    </>
+  );
+}
 
 export function LiveFeedPrompt({
   storyCount,
@@ -56,8 +85,7 @@ export function LiveFeedPrompt({
           href="/feed"
           className="primary-button min-h-8 px-2.5 py-1 text-[12px] shrink-0"
         >
-          <span>Live feed</span>
-          <ArrowRight size={13} aria-hidden="true" />
+          <FeedButtonInner compact />
         </Link>
         <button
           type="button"
@@ -107,9 +135,7 @@ export function LiveFeedPrompt({
             href="/feed"
             className="primary-button flex-1 justify-center py-2 text-[13px]"
           >
-            <Radio size={15} aria-hidden="true" />
-            <span>Go to Live feed</span>
-            <ArrowRight size={15} aria-hidden="true" />
+            <FeedButtonInner />
           </Link>
           <button
             type="button"

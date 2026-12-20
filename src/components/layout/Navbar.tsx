@@ -3,8 +3,8 @@ import { rememberCampaign } from "@/lib/acquisition";
 import { useMember } from "@/components/auth/MemberProvider";
 import { SITE_CONFIG } from "@/lib/constants";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import { ProfileDropdown } from "./ProfileDropdown";
@@ -24,6 +24,28 @@ const sections = [
   ["/forum", "Forum"],
   ["/sponsor", "Sponsor"],
 ] as const;
+
+function NavLinkContent({
+  href,
+  label,
+  onPendingChange,
+}: {
+  href: string;
+  label: string;
+  onPendingChange: (href: string, pending: boolean) => void;
+}) {
+  const { pending } = useLinkStatus();
+  useEffect(() => {
+    onPendingChange(href, pending);
+  }, [href, pending, onPendingChange]);
+
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span>{label}</span>
+      {pending && <Loader2 size={12} className="animate-spin text-flame shrink-0" aria-hidden="true" />}
+    </span>
+  );
+}
 
 function AgentStrip() {
   return (
@@ -117,19 +139,22 @@ export function Navbar() {
     return () => clearTimeout(timer);
   }, [navigatingTo]);
 
+  const handlePendingChange = useCallback((href: string, pending: boolean) => {
+    setNavigatingTo((prev) => (pending ? href : prev === href ? null : prev));
+  }, []);
+
   function navigation() {
     return sections.map(([href, label]) => {
       const current =
         pathname === href ||
         (href !== "/" && pathname.startsWith(href + "/")) ||
         (pathname.startsWith("/story/") && href === storySection);
-      const loading = navigatingTo === href && pathname !== href;
       return (
         <Link
           href={href}
           key={href}
           aria-current={current ? "page" : undefined}
-          className={loading ? "inline-flex items-center gap-1.5 text-flame" : undefined}
+          className={navigatingTo === href && pathname !== href ? "text-flame" : undefined}
           onClick={() => {
             if (href === "/" && pathname === "/") {
               window.scrollTo({ top: 0 });
@@ -138,8 +163,7 @@ export function Navbar() {
             }
           }}
         >
-          <span>{label}</span>
-          {loading && <Loader2 size={12} className="animate-spin shrink-0" aria-hidden="true" />}
+          <NavLinkContent href={href} label={label} onPendingChange={handlePendingChange} />
         </Link>
       );
     });
